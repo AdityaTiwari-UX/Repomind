@@ -17,12 +17,11 @@ def scan(root):
             tree = ast.parse(path.read_bytes())  # reads the code, never runs it
         except (SyntaxError, ValueError) as error:
             print(f"skipped {relative}: {error}", file=sys.stderr)
-            continue
         for node in ast.walk(tree):
-            if isinstance(node, ast.ClassDef):
-                found.append((relative.as_posix(), node.lineno,node.end_lineno, "class", node.name))
-            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                found.append((relative.as_posix(), node.lineno,node.end_lineno, "def", node.name))
+            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                kind = "class" if isinstance(node, ast.ClassDef) else "def"
+                start = min([node.lineno] + [d.lineno for d in node.decorator_list])
+                found.append((relative.as_posix(), start, node.end_lineno, kind, node.name))
     return sorted(found)
 
 
