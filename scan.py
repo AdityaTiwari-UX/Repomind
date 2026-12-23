@@ -20,12 +20,12 @@ def scan(root):
             continue
         for node in ast.walk(tree):
             if isinstance(node, ast.ClassDef):
-                found.append((relative.as_posix(), node.lineno, "class", node.name))
+                found.append((relative.as_posix(), node.lineno,node.end_lineno, "class", node.name))
             elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                found.append((relative.as_posix(), node.lineno, "def", node.name))
+                found.append((relative.as_posix(), node.lineno,node.end_lineno, "def", node.name))
     return sorted(found)
 
 
 if __name__ == "__main__":
-    for file, line, kind, name in scan(sys.argv[1] if len(sys.argv) > 1 else "."):
-        print(f"{file}:{line}  {kind} {name}")
+    for file, line, end, kind, name in scan(sys.argv[1] if len(sys.argv) > 1 else "."):
+        print(f"{file}:{line}-{end}  {kind} {name}")
